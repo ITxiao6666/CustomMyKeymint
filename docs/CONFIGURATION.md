@@ -699,9 +699,14 @@ total calls to a hardware timing interval, or guarantee a detector result.
 
 #### `retire_stale_keybox_bound_keys`
 
-When `true`, changing the active `keybox.xml` retires dedicated `ATTEST_KEY`
-entries bound to the previous keybox identity. The default is `true`. Ordinary
-application signing keys, including passkey credentials, are retained.
+When `true` (the default), changing the effective keybox retires dedicated
+`ATTEST_KEY` entries bound to the previous identity for that security level.
+Ordinary application signing keys, including passkey credentials, are retained.
+StrongBox has its own identity when `keybox_strongbox.xml` is loaded and
+follows TEE's identity when the optional file is absent.
+
+The first valid keybox scan records the effective identity for each level.
+Retirement starts when a later scan finds a different identity for that level.
 
 Set it to `false` only when dedicated attestation keys must remain stored across
 keybox changes. This does not replace their existing certificate identity with
@@ -1047,6 +1052,25 @@ empty value is valid. Its absence does not invalidate an available IMEI.
 | All `[device]` fields | Restart keymint to rebuild the cached ID snapshot. |
 | `vb_key` from `"random"` to `"auto"` | Restart keymint to reuse its saved auto snapshot; reboot the device if none exists. |
 | `vb_hash` from `"random"` to `"auto"` | Reboot the whole device. |
+
+### Independent StrongBox keybox
+
+TEE uses `/data/misc/keystore/omk/keybox.xml`. StrongBox can use the optional
+`/data/misc/keystore/omk/keybox_strongbox.xml` instead. The optional file must
+contain a valid StrongBox attestation-signing private key and its matching
+certificate chain, with at least one complete RSA or EC entry. A certificate
+chain alone is insufficient; renaming a TEE file does not change its issuer.
+
+The file is not created automatically. When it is absent, StrongBox uses the
+main keybox. Both files are watched for updates. Creating, replacing, or
+removing the optional file changes the effective StrongBox identity. An invalid
+update retains the last valid StrongBox override until the file is removed.
+Use an atomic replacement and keep ownership `keystore:keystore`, permissions
+`0600`, and the existing keystore-data SELinux context.
+
+The WebUI's existing keybox import and local RKP publication update the main
+TEE file. They do not replace the independent StrongBox file. See
+`retire_stale_keybox_bound_keys` for per-level attestation-key retirement.
 
 ### StrongBox feature mask
 
