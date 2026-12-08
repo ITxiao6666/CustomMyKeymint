@@ -1,5 +1,16 @@
 # Third-Party Software
 
+## OhMyKeymint StrongBox keybox support
+
+The independent StrongBox keybox loader, per-security-level attestation identity
+management, database migration, and presence-aware file watching incorporate
+code from [qwq233/OhMyKeymint](https://github.com/qwq233/OhMyKeymint) at commit
+[`24f0c8cbbf442b01986fe9dc4b5178db30f0e89a`](https://github.com/qwq233/OhMyKeymint/commit/24f0c8cbbf442b01986fe9dc4b5178db30f0e89a).
+That code is copyright James Clef and is subject to the General License
+Agreement version 4 or later and the Oh My Keymint License, both retained in
+[`LICENSE.md`](../LICENSE.md) and [`LICENSE-2`](../LICENSE-2). Separately marked
+AOSP code retains its Apache License 2.0 notices.
+
 ## miuix-vue WebUI components
 
 The embedded WebUI is built with the Vue 3 components from
