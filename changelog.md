@@ -1,1 +1,1 @@
-增强soter功能伪装，优化soter实现方式
+支持导入pif.json指纹
