@@ -64,6 +64,7 @@ const diagnosticsStatus = ref<'loading' | 'ready' | 'error'>('loading')
 const teeStatus = ref<TeeStatus>('loading')
 const securityPatch = ref<string | null>(null)
 const spoofedDevice = ref<string | null | undefined>(undefined)
+const manufacturerStatus = ref<{ phone: string | null; configured: string | null } | null>(null)
 const securityPatchBusy = ref<'sync' | 'restore' | null>(null)
 const maintenanceBusy = ref<'gms' | 'rkp' | null>(null)
 const gmsConfirmOpen = ref(false)
@@ -395,15 +396,17 @@ async function refreshIdentity(force = false): Promise<void> {
     teeStatus.value = 'normal'
     securityPatch.value = '2026-08-01'
     spoofedDevice.value = 'Google Pixel 9 Pro'
+    manufacturerStatus.value = { phone: 'Xiaomi', configured: 'Google' }
     return
   }
   try {
     await afterPaint()
-    const [keybox, patch, tee, pif] = await Promise.allSettled([
+    const [keybox, patch, tee, pif, mfr] = await Promise.allSettled([
       cli.getKeyboxState(),
       cli.getSystemSecurityPatch(),
       cli.getTeeStatus(),
       cli.getPifFingerprintState(),
+      cli.getManufacturerStatus(),
     ])
     if (keybox.status === 'fulfilled') {
       const value = keybox.value
@@ -425,6 +428,7 @@ async function refreshIdentity(force = false): Promise<void> {
         ? (/^google\s/i.test(pif.value.model) ? pif.value.model : `Google ${pif.value.model}`)
         : null
     }
+    if (mfr.status === 'fulfilled') manufacturerStatus.value = mfr.value
     // The revocation check is a network round trip, so it must not gate the
     // local identity fields or the caller's await. Its result is only applied
     // while the same keybox identity is still on screen.
@@ -939,6 +943,7 @@ watch(rkpRemoveConfirmOpen, open => {
           :tee-status="teeStatus"
           :security-patch="securityPatch"
           :spoofed-device="spoofedDevice"
+          :manufacturer-status="manufacturerStatus"
           @refresh-diagnostics="refreshDiagnostics"
         />
       </Transition>

@@ -927,6 +927,16 @@ export class Cli {
     return patch
   }
 
+
+  /** Read-only: phone manufacturer prop vs configured attestation manufacturer. */
+  async getManufacturerStatus(): Promise<{ phone: string | null; configured: string | null }> {
+    const probe = await exec(
+      `/system/bin/sh -c ${shellQuote('/system/bin/getprop ro.product.manufacturer; sed -n "/^\\[device\\]/,/^\\[/p" /data/misc/keystore/omk/config.toml 2>/dev/null | grep -m1 "^manufacturer" | cut -d\\" -f2')}`,
+    )
+    const lines = probe.stdout.split('\n').map(l => l.trim()).filter(Boolean)
+    return { phone: lines[0] ?? null, configured: lines[1] ?? null }
+  }
+
   async getTeeStatus(): Promise<void> {
     const output = await this.#runInject(['--webui-get-tee-status'])
     if (output !== 'normal') {
