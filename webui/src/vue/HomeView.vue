@@ -33,6 +33,7 @@ const props = defineProps<{
   teeStatus: TeeStatus
   securityPatch: string | null
   spoofedDevice: string | null | undefined
+  manufacturerStatus: { phone: string | null; configured: string | null } | null
 }>()
 
 const emit = defineEmits<{
@@ -208,6 +209,32 @@ const identityRows = computed(() => [
       ? tr('pif_disabled', 'Disabled')
       : (props.spoofedDevice ?? '\u2014'),
     tone: 'default',
+  },
+  {
+    id: 'mfr-phone',
+    label: tr('home_manufacturer_phone', 'Phone manufacturer'),
+    value: props.manufacturerStatus?.phone ?? '\u2014',
+    tone: 'default',
+  },
+  {
+    id: 'mfr-configured',
+    label: tr('home_manufacturer_configured', 'Configured attestation manufacturer'),
+    value: props.manufacturerStatus?.configured
+      ?? tr('home_manufacturer_unset', 'Not set (uses phone value)'),
+    tone: 'default',
+  },
+  {
+    id: 'mfr-match',
+    label: tr('home_manufacturer_match', 'Manufacturer match'),
+    value: !props.manufacturerStatus?.phone
+      ? '\u2014'
+      : (!props.manufacturerStatus.configured
+          || props.manufacturerStatus.configured.toLowerCase() === props.manufacturerStatus.phone.toLowerCase())
+        ? tr('home_manufacturer_matched', 'Matched')
+        : tr('home_manufacturer_mismatch', 'Mismatch'),
+    tone: props.manufacturerStatus?.configured && props.manufacturerStatus.phone
+      && props.manufacturerStatus.configured.toLowerCase() !== props.manufacturerStatus.phone.toLowerCase()
+      ? 'error' : 'default',
   },
 ])
 
